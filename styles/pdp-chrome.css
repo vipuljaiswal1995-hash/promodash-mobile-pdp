@@ -111,3 +111,32 @@
 .pd-listing-placeholder > button b { color: var(--pd-ink); font-size: 20px; font-weight: 600; }
 .pd-listing-placeholder > i { display: block; height: 14px; margin-bottom: 8px; border-radius: 4px; background: #ececec; }
 .pd-listing-placeholder > i[data-short] { width: 60%; margin-bottom: 16px; }
+
+/* Direct manipulation: pinch, drag and zoom on the enlarged product stage */
+.pd-product-stage[data-interactive="true"] { touch-action: none; }
+.pd-product-stage[data-zoomed="true"] { cursor: grab; }
+.pd-product-stage-object { will-change: transform; }
+
+.pd-snap-guide { position: absolute; z-index: 2; background: var(--pd-selected); opacity: 0; transition: opacity 0.12s; pointer-events: none; }
+.pd-snap-guide[data-on="true"] { opacity: 0.9; }
+.pd-snap-guide-vertical { left: 50%; top: -12%; width: 1px; height: 124%; transform: translateX(-50%); }
+.pd-snap-guide-horizontal { top: 50%; left: -8%; height: 1px; width: 116%; transform: translateY(-50%); }
+
+.pd-stage-zoom { position: absolute; z-index: 4; right: 10px; top: 50%; transform: translateY(-50%); display: grid; gap: 8px; }
+.pd-stage-zoom button { width: 36px; height: 36px; display: grid; place-items: center; background: #fff; border: 1px solid var(--pd-border); border-radius: 50%; box-shadow: 0 2px 6px rgb(20 36 61 / 0.12); color: var(--pd-ink); }
+.pd-stage-zoom button:disabled { opacity: 0.35; }
+
+/* Simulated 3D: the body stays, the printed faces wrap round the cylinder */
+.pd-product-spin { position: absolute; inset: 0; background: var(--pd-tint); border-radius: inherit; overflow: hidden; }
+.pd-product-spin-surface { position: absolute; inset: 0; touch-action: none; cursor: grab; }
+.pd-product-spin[data-turning="true"] .pd-product-spin-surface { cursor: grabbing; }
+.pd-product-spin-object { position: absolute; left: 50%; top: 50%; height: 84%; aspect-ratio: 435 / 900; will-change: transform; }
+.pd-product-spin-sheen { position: absolute; left: 18%; top: 0; width: 26%; height: 100%; pointer-events: none;
+  background: linear-gradient(90deg, rgb(255 255 255 / 0) 0%, rgb(255 255 255 / 0.22) 50%, rgb(255 255 255 / 0) 100%); }
+.pd-spin-zone { overflow: visible; }
+.pd-spin-face { position: absolute; inset: 0; container-type: inline-size; will-change: transform; }
+.pd-spin-face .pd-artwork-element { cursor: default; }
+.pd-spin-zoom { right: 10px; top: 42%; }
+.pd-spin-reset { position: absolute; z-index: 4; left: 12px; bottom: 16px; width: 36px; height: 36px; display: grid; place-items: center;
+  background: #fff; border: 1px solid var(--pd-border); border-radius: 50%; box-shadow: 0 2px 6px rgb(20 36 61 / 0.12); color: var(--pd-ink); }
+.pd-spin-hint { position: absolute; left: 0; right: 0; top: 10px; text-align: center; font-size: 11px; color: var(--pd-muted); pointer-events: none; }

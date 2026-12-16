@@ -39,6 +39,17 @@ export function usePrototypeMoments() {
         }
       }),
     },
+    {
+      label: "Customize, then settle the print method",
+      play: startMoment(async (isCurrent) => {
+        latestPdp.current.openStep(2);
+        await wait(SETTLE_DELAY);
+        if (!isCurrent()) return;
+        latestPdp.current.openStep(3);
+        await wait(SETTLE_DELAY * 2);
+        if (isCurrent()) latestPdp.current.updateSelection({ printMethodId: "one-color" });
+      }),
+    },
     { label: "Reach Add to cart in step 5", play: startMoment(async (isCurrent) => { latestPdp.current.openStep(5); await wait(SETTLE_DELAY); if (isCurrent()) latestPdp.current.scrollToMarker("inline-add-to-cart", 420, "steps"); }) },
     { label: "Read below the steps", play: startMoment(async () => latestPdp.current.scrollToMarker("overview", 60, "content")) },
     {

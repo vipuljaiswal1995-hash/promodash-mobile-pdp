@@ -100,6 +100,9 @@ export function PdpProvider({ children, startsOnListingPage = false }: { childre
   const [isTypingText, setIsTypingText] = useState(false);
   const [isFieldFocused, setIsFieldFocused] = useState(false);
   const [isOnListingPage, setIsOnListingPage] = useState(startsOnListingPage);
+  // The print method has a sensible default, so track the moment they actually settle on one:
+  // the Add to cart bar stays out of the way until then.
+  const [hasChosenPrintMethod, setHasChosenPrintMethod] = useState(false);
   const [uploadProgress, setUploadProgress] = useState<number | null>(null);
   const [isAddingToCart, setIsAddingToCart] = useState(false);
   const [cartItemCount, setCartItemCount] = useState(0);
@@ -139,6 +142,7 @@ export function PdpProvider({ children, startsOnListingPage = false }: { childre
     isPreviewEnlarged,
     isKeyboardOpen,
     isInlineAddToCartVisible: scroll.isInlineAddToCartVisible,
+    isPrintMethodChosen: hasChosenPrintMethod,
     activeSheet,
   });
 
@@ -176,6 +180,8 @@ export function PdpProvider({ children, startsOnListingPage = false }: { childre
 
   const openStep = useCallback((step: StepNumber) => {
     clearEditingState();
+    // Reaching shipping or quantity means the print method behind them is settled.
+    if (step > 3) setHasChosenPrintMethod(true);
     setActiveStep(step);
     scrollToMarker(`step-${step}`, COMPACT_BAND_HEIGHT + 7, "steps");
   }, [clearEditingState, scrollToMarker]);
@@ -291,6 +297,7 @@ export function PdpProvider({ children, startsOnListingPage = false }: { childre
     clearEditingState();
     setActiveSheet(null);
     setOptions(initialOptions);
+    setHasChosenPrintMethod(false);
     setActiveStep(1);
     setActiveSide("front");
     setCartItemCount(0);
@@ -313,7 +320,10 @@ export function PdpProvider({ children, startsOnListingPage = false }: { childre
     scrollContainerRef, chrome, selection, price, activeStep, activeSide, activeSheet, activeTray, selectedElement, isOnListingPage, isEditing,
     isTypingText, isKeyboardOpen, keyboard, enlargedStageHeight, uploadProgress, isAddingToCart, cartItemCount, toastMessage,
     canUndo: history.canUndo, canRedo: history.canRedo,
-    updateSelection: (changes) => setOptions((current) => ({ ...current, ...changes })),
+    updateSelection: (changes) => {
+      if (changes.printMethodId !== undefined) setHasChosenPrintMethod(true);
+      setOptions((current) => ({ ...current, ...changes }));
+    },
     openStep, setActiveSide, openSheet: setActiveSheet, closeSheet: () => setActiveSheet(null), openTray: setActiveTray,
     startUpload, cancelUpload, startTyping, finishTyping, selectElement: startEditing, updateSelectedElement, duplicateSelectedElement,
     moveSelectedElement, deleteElement, recordCheckpoint: history.recordCheckpoint, undo: history.undo, redo: history.redo, togglePreviewSize,

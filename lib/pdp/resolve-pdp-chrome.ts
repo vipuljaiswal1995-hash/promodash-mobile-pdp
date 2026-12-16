@@ -12,6 +12,7 @@ export interface PdpChromeInput {
   isPreviewEnlarged: boolean;
   isKeyboardOpen: boolean;
   isInlineAddToCartVisible: boolean;
+  isPrintMethodChosen: boolean;
   activeSheet: ActiveSheet | null;
 }
 
@@ -25,6 +26,7 @@ export type ChromeReason =
   | "reading-down"
   | "scrolling-up"
   | "inline-add-to-cart-visible"
+  | "customizing"
   | "main-action"
   | "reading-sections"
   | "not-in-sections";
@@ -63,8 +65,15 @@ function resolveCommerceBar(input: PdpChromeInput): ChromeElement {
   if (input.isOnListingPage) return hide("listing-page");
   if (input.isKeyboardOpen) return hide("keyboard-open");
   if (input.isEditing) return hide("editing");
-  if (input.isInlineAddToCartVisible && input.activeSheet !== "quantity") return hide("inline-add-to-cart-visible");
-  return show("main-action");
+  // The quantity sheet lifts the bar above itself, so it stays whatever else is on screen.
+  if (input.activeSheet === "quantity") return show("main-action");
+  if (input.isInlineAddToCartVisible) return hide("inline-add-to-cart-visible");
+  // Looking at the photos: the bar is the main action and always sits there.
+  if (input.scrollZone === "gallery") return show("main-action");
+  // Customizing: the bar stays out of the way until a print method has been picked.
+  if (!input.isPrintMethodChosen) return hide("customizing");
+  // Once the order can be priced, the bar follows the scroll like the header does.
+  return input.scrollDirection === "up" ? show("scrolling-up") : hide("reading-down");
 }
 
 function resolveSectionTabs(input: PdpChromeInput): ChromeElement {

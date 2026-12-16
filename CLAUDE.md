@@ -26,16 +26,29 @@ No environment variables are needed. Without them the app runs on sample data an
 
 - [ ] Arriving: the bottom nav dissolves and the Add to cart bar fades in
 - [ ] Scrolling into the steps: the small preview band replaces the header
+- [ ] Customizing: the Add to cart bar stays away, scrolling either way, until a print method is picked
+- [ ] Print method picked: the bar hides going down and comes back going up
 - [ ] Uploading a logo: the big preview opens, the header and the Add to cart bar are both gone
-- [ ] Minimise: the small band and the Add to cart bar come back
+- [ ] Minimise: the small band comes back; the Add to cart bar waits for the print method
 - [ ] Add text: the field sits above the keyboard and the Add to cart bar stays away
 - [ ] Step 5: the sticky bar hides once the Add to cart button inside the step is on screen
 - [ ] Below the steps: the header hides going down and returns going up
 - [ ] Price: 1 piece is $7.20, with a logo $8.99, with a second side $10.78
 
+Direct manipulation, on the big preview:
+
+- [ ] Drag the artwork to move it; it snaps to the middle and a guide line shows
+- [ ] Pinch the artwork with two fingers to resize it, and turn to rotate; rotation snaps every 45 degrees
+- [ ] Tap artwork to select it; tap selected text to open the keyboard
+- [ ] Pinch anywhere else to zoom the product, drag to pan, double tap to zoom in and out
+- [ ] The +, - and fit buttons zoom the product; fit returns it to the frame
+- [ ] 3D View: drag to turn the tumbler, it keeps turning and eases off; zoom and reset work; View Photos goes back
+
 ## If the owner asks for changes
 
 - What shows when: `lib/pdp/resolve-pdp-chrome.ts`. Update its tests and `lib/pdp/chrome-descriptions.ts`, which feeds the rules on the page
+- Gestures on the artwork and the product: `components/pdp/product-stage.tsx`
+- The simulated 3D view: `components/pdp/product-spin.tsx`. The body photo stays put and the printed faces wrap round it, because a plain tumbler is a cylinder. The live site renders a real model from the catalog API; swap this out when that model is available
 - Scroll distances: `hooks/use-pdp-scroll.ts`
 - Movement and timing: `styles/pdp-chrome.css`
 - Product, prices, copy: `lib/pdp/product-fixture.ts`

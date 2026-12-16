@@ -10,6 +10,7 @@ export const reasonDescriptions: Record<ChromeReason, string> = {
   "reading-down": "They are scrolling down.",
   "scrolling-up": "They scrolled back up.",
   "inline-add-to-cart-visible": "The Add to cart button inside step 5 is on screen.",
+  customizing: "They are still making it theirs, so nothing rushes them to the cart.",
   "main-action": "This is the main action on the page.",
   "reading-sections": "They are below the steps.",
   "not-in-sections": "They are not below the steps yet.",
@@ -24,12 +25,15 @@ export const previewBandDescriptions: Record<PreviewBandMode, string> = {
 export const chromeRules = [
   { moment: "Arriving from the listing", header: "Shows", previewBand: "Hidden", addToCartBar: "Fades in", bottomNav: "Dissolves" },
   { moment: "Looking at the photos", header: "Shows", previewBand: "Hidden", addToCartBar: "Shows", bottomNav: "Hidden" },
-  { moment: "Filling steps 1 to 5", header: "Hidden", previewBand: "Small, 177px", addToCartBar: "Shows", bottomNav: "Hidden" },
-  { moment: "Big preview open, nothing selected", header: "Hidden", previewBand: "Big, 426px", addToCartBar: "Shows", bottomNav: "Hidden" },
+  { moment: "Steps 1 to 3, before a print method", header: "Hidden", previewBand: "Small, 177px", addToCartBar: "Hidden", bottomNav: "Hidden" },
+  { moment: "Print method picked, scrolling down", header: "Hidden", previewBand: "Small, 177px", addToCartBar: "Hidden", bottomNav: "Hidden" },
+  { moment: "Print method picked, scrolling up", header: "Hidden", previewBand: "Small, 177px", addToCartBar: "Shows", bottomNav: "Hidden" },
+  { moment: "Big preview open, nothing selected", header: "Hidden", previewBand: "Big, 426px", addToCartBar: "Follows the rules above", bottomNav: "Hidden" },
   { moment: "Editing artwork or text", header: "Hidden", previewBand: "Big, 426px", addToCartBar: "Hidden", bottomNav: "Hidden" },
   { moment: "Typing, keyboard open", header: "Stays as it was", previewBand: "Stays as it was", addToCartBar: "Hidden", bottomNav: "Hidden" },
   { moment: "Add to cart button in step 5 on screen", header: "Hidden", previewBand: "Small, 177px", addToCartBar: "Hidden", bottomNav: "Hidden" },
-  { moment: "Below the steps, scrolling down", header: "Hidden", previewBand: "Hidden", addToCartBar: "Shows", bottomNav: "Hidden" },
+  { moment: "Quantity sheet open", header: "Stays as it was", previewBand: "Stays as it was", addToCartBar: "Shows, above the sheet", bottomNav: "Hidden" },
+  { moment: "Below the steps, scrolling down", header: "Hidden", previewBand: "Hidden", addToCartBar: "Hidden", bottomNav: "Hidden" },
   { moment: "Below the steps, scrolling up", header: "Shows", previewBand: "Hidden", addToCartBar: "Shows", bottomNav: "Hidden" },
 ];
 
