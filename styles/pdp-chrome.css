@@ -133,7 +133,9 @@
 .pd-snap-guide-vertical { left: 50%; top: -12%; width: 1px; height: 124%; transform: translateX(-50%); }
 .pd-snap-guide-horizontal { top: 50%; left: -8%; height: 1px; width: 116%; transform: translateY(-50%); }
 
-.pd-stage-zoom { position: absolute; z-index: 4; right: 10px; top: 50%; transform: translateY(-50%); display: grid; gap: 8px; }
+/* No gap: each 44px button already carries 4px of padding round its 36px circle,
+   so the circles keep the 8px rhythm they had when the buttons were 36px. */
+.pd-stage-zoom { position: absolute; z-index: 4; right: 6px; top: 50%; transform: translateY(-50%); display: grid; gap: 0; }
 /* The circle stays 36px to the eye; the button itself is 44px so a thumb can land on it. */
 .pd-stage-zoom button { position: relative; width: 44px; height: 44px; display: grid; place-items: center; background: none; border: 0; color: var(--pd-ink); }
 .pd-stage-zoom button::before { content: ""; position: absolute; width: 36px; height: 36px; border-radius: 50%;
