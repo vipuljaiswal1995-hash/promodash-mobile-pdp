@@ -60,6 +60,7 @@ export const gestureReference = [
   { gesture: "Corner handle", where: "Big preview", does: "Resizes with one finger, for people who do not pinch", number: "Same limits as the pinch" },
   { gesture: "Pinch the product", where: "Big preview, main photo", does: "Zooms the product, two fingers also pan it", number: "Between 1x and 3x" },
   { gesture: "Double tap the product", where: "Big preview, main photo", does: "Zooms to 2x, and back out again", number: "Two taps within 320ms" },
+  { gesture: "Zoom buttons", where: "Big preview always, main photo once zoomed", does: "Zoom in, out, and fit back to the frame", number: "0.5x a press; the photo keeps them hidden until there is something to undo" },
   { gesture: "Drag while zoomed", where: "Big preview, main photo", does: "Pans the product", number: "Stops at the edge of the frame" },
   { gesture: "Drag in 3D", where: "3D view", does: "Turns the tumbler and keeps turning as it eases off", number: "0.45 degrees per pixel, slowing by 6% a frame" },
   { gesture: "Pinch in 3D", where: "3D view", does: "Zooms the model; a second finger takes over from a turn", number: "Between 1x and 2.6x" },

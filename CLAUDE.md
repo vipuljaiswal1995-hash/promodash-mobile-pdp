@@ -43,7 +43,7 @@ Direct manipulation, on the big preview:
 - [ ] Tap artwork to select it; tap selected text to open the keyboard
 - [ ] Tap artwork on the main photo at the top: it opens the big preview with that piece selected
 - [ ] Pinch anywhere else to zoom the product, drag to pan, double tap to zoom in and out
-- [ ] The +, - and fit buttons zoom the product; fit returns it to the frame
+- [ ] The photo at the top carries no zoom buttons until it is zoomed; fit returns it and they go away again. The big preview keeps them throughout
 - [ ] 3D View: drag to turn the tumbler, it keeps turning and eases off; zoom and reset work; View Photos goes back
 - [ ] Tap artwork on the 3D model: it closes 3D and opens the editor with that piece selected, on the side it was tapped
 - [ ] A drag that starts on artwork turns the model instead of opening the editor

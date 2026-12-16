@@ -424,7 +424,10 @@ export function ProductStage({
         </div>
       </div>
 
-      {canZoom && (
+      {/* On the photo at the top these would sit over the product for no reason: pinch and
+          double tap are already there. They appear once zoomed, so there is a way back out.
+          The big preview keeps them, since zooming is part of placing artwork. */}
+      {canZoom && (isInteractive || isZoomed) && (
         <div className="pd-stage-zoom" role="group" aria-label="Zoom the product">
           <button type="button" aria-label="Zoom in" disabled={stageZoom >= LARGEST_STAGE_ZOOM} onPointerDown={(event) => event.stopPropagation()} onClick={() => changeStageZoom(stageZoom + STAGE_ZOOM_STEP)}><Plus size={16} strokeWidth={1.75} /></button>
           <button type="button" aria-label="Zoom out" disabled={stageZoom <= SMALLEST_STAGE_ZOOM} onPointerDown={(event) => event.stopPropagation()} onClick={() => changeStageZoom(stageZoom - STAGE_ZOOM_STEP)}><Minus size={16} strokeWidth={1.75} /></button>
