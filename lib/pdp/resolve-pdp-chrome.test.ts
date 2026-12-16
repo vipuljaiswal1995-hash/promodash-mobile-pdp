@@ -12,7 +12,7 @@ const landedInput: PdpChromeInput = {
   isPreviewEnlarged: false,
   isKeyboardOpen: false,
   isInlineAddToCartVisible: false,
-  isPrintMethodChosen: false,
+  isPastPrintMethod: false,
   activeSheet: null,
 };
 const resolve = (changes: Partial<PdpChromeInput> = {}) => resolvePdpChrome({ ...landedInput, ...changes });
@@ -40,22 +40,39 @@ test("the commerce bar stays away while they are still customizing", () => {
 });
 
 test("once a print method is picked the commerce bar follows the scroll", () => {
-  const settled = { scrollZone: "steps", isPrintMethodChosen: true } as const;
+  const settled = { scrollZone: "steps", isPastPrintMethod: true } as const;
   assert.equal(resolve({ ...settled, scrollDirection: "down" }).commerceBar.isVisible, false);
   assert.equal(resolve({ ...settled, scrollDirection: "up" }).commerceBar.isVisible, true);
   assert.equal(resolve({ ...settled, scrollDirection: "up" }).commerceBar.reason, "scrolling-up");
 });
 
 test("below the steps the commerce bar follows the scroll too, once settled", () => {
-  const below = { scrollZone: "content", isPrintMethodChosen: true } as const;
+  const below = { scrollZone: "content", isPastPrintMethod: true } as const;
   assert.equal(resolve({ ...below, scrollDirection: "down" }).commerceBar.isVisible, false);
   assert.equal(resolve({ ...below, scrollDirection: "up" }).commerceBar.isVisible, true);
 });
 
+test("below the steps the commerce bar follows the scroll even if they never customized", () => {
+  // Someone who only scrolls the page never picks a print method. The bar still has to
+  // come back below the steps, or it is gone for the whole rest of the page.
+  const justReading = { scrollZone: "content", isPastPrintMethod: false } as const;
+  assert.equal(resolve({ ...justReading, scrollDirection: "up" }).commerceBar.isVisible, true);
+  assert.equal(resolve({ ...justReading, scrollDirection: "up" }).commerceBar.reason, "scrolling-up");
+  assert.equal(resolve({ ...justReading, scrollDirection: "down" }).commerceBar.isVisible, false);
+});
+
+test("the commerce bar only steps aside inside the steps themselves", () => {
+  for (const scrollDirection of ["up", "down"] as const) {
+    const inSteps = resolve({ scrollZone: "steps", isPastPrintMethod: false, scrollDirection }).commerceBar;
+    assert.equal(inSteps.isVisible, false);
+    assert.equal(inSteps.reason, "customizing");
+  }
+});
+
 test("looking at the photos always shows the commerce bar", () => {
   for (const scrollDirection of ["up", "down"] as const)
-    for (const isPrintMethodChosen of [false, true])
-      assert.equal(resolve({ scrollZone: "gallery", scrollDirection, isPrintMethodChosen }).commerceBar.isVisible, true);
+    for (const isPastPrintMethod of [false, true])
+      assert.equal(resolve({ scrollZone: "gallery", scrollDirection, isPastPrintMethod }).commerceBar.isVisible, true);
 });
 
 test("the quantity sheet keeps the commerce bar above it", () => {
@@ -78,7 +95,7 @@ test("enlarging the preview without editing leaves the commerce bar to the usual
   const chrome = resolve({ scrollZone: "steps", isPreviewEnlarged: true });
   assert.equal(chrome.previewBand.mode, "enlarged");
   assert.equal(chrome.commerceBar.isVisible, false);
-  assert.equal(resolve({ scrollZone: "steps", isPreviewEnlarged: true, isPrintMethodChosen: true, scrollDirection: "up" }).commerceBar.isVisible, true);
+  assert.equal(resolve({ scrollZone: "steps", isPreviewEnlarged: true, isPastPrintMethod: true, scrollDirection: "up" }).commerceBar.isVisible, true);
 });
 
 test("the commerce bar hides for the keyboard and for the inline button", () => {

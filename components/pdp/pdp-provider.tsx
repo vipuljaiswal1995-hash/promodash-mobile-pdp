@@ -142,7 +142,8 @@ export function PdpProvider({ children, startsOnListingPage = false }: { childre
     isPreviewEnlarged,
     isKeyboardOpen,
     isInlineAddToCartVisible: scroll.isInlineAddToCartVisible,
-    isPrintMethodChosen: hasChosenPrintMethod,
+    // Either they picked a method, or they simply scrolled past that step.
+    isPastPrintMethod: hasChosenPrintMethod || scroll.hasScrolledPastPrintMethod,
     activeSheet,
   });
 

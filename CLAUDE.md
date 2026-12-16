@@ -50,6 +50,8 @@ Direct manipulation, on the big preview:
 - [ ] Pinch the 3D model to zoom it, not just the + and - buttons
 - [ ] With a keyboard: Tab to a piece, arrow keys nudge it, Shift makes a bigger step, Delete removes it, and undo walks back one nudge at a time
 - [ ] Every control in the gallery is at least 44px to the thumb, and focus is visible on each one
+- [ ] Scroll the whole page without touching a step: the Add to cart bar waits through the steps, then follows the scroll once the print method is behind you — below the steps it comes back on any scroll up
+- [ ] Scrolling past the print method counts, not just picking one: someone who only scrolls still gets the bar back
 
 ## If the owner asks for changes
 

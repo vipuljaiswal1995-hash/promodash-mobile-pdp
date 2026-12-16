@@ -12,7 +12,7 @@ export interface PdpChromeInput {
   isPreviewEnlarged: boolean;
   isKeyboardOpen: boolean;
   isInlineAddToCartVisible: boolean;
-  isPrintMethodChosen: boolean;
+  isPastPrintMethod: boolean;
   activeSheet: ActiveSheet | null;
 }
 
@@ -70,9 +70,10 @@ function resolveCommerceBar(input: PdpChromeInput): ChromeElement {
   if (input.isInlineAddToCartVisible) return hide("inline-add-to-cart-visible");
   // Looking at the photos: the bar is the main action and always sits there.
   if (input.scrollZone === "gallery") return show("main-action");
-  // Customizing: the bar stays out of the way until a print method has been picked.
-  if (!input.isPrintMethodChosen) return hide("customizing");
-  // Once the order can be priced, the bar follows the scroll like the header does.
+  // In the steps: the bar stays out of the way until the print method is behind them,
+  // either because they picked one or because they scrolled past that step.
+  if (input.scrollZone === "steps" && !input.isPastPrintMethod) return hide("customizing");
+  // Everywhere else, including below the steps, it follows the scroll like the header does.
   return input.scrollDirection === "up" ? show("scrolling-up") : hide("reading-down");
 }
 
