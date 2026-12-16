@@ -47,6 +47,9 @@ Direct manipulation, on the big preview:
 - [ ] Tap artwork on the 3D model: it closes 3D and opens the editor with that piece selected, on the side it was tapped
 - [ ] A drag that starts on artwork turns the model instead of opening the editor
 - [ ] On Android, a short buzz when artwork snaps to the middle, is selected or is deleted. iOS has no equivalent, so every snap also shows a guide line
+- [ ] Pinch the 3D model to zoom it, not just the + and - buttons
+- [ ] With a keyboard: Tab to a piece, arrow keys nudge it, Shift makes a bigger step, Delete removes it, and undo walks back one nudge at a time
+- [ ] Every control in the gallery is at least 44px to the thumb, and focus is visible on each one
 
 ## If the owner asks for changes
 

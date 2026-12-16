@@ -54,6 +54,10 @@
 .pd-print-zone { position: absolute; left: 16.2%; top: 24.4%; width: 67.6%; height: 24.7%; border: 1.5px dashed var(--pd-selected); border-radius: 3px; container-type: inline-size; }
 .pd-artwork-element { position: absolute; width: max-content; touch-action: none; cursor: grab; }
 .pd-artwork-element[data-selected="true"] { outline: 1px solid var(--pd-selected); outline-offset: 5px; }
+/* Keyboard users need to see which piece they are about to move. */
+.pd-artwork-element:focus { outline: none; }
+.pd-artwork-element:focus-visible { outline: 2px solid var(--pd-selected); outline-offset: 5px; }
+.pd-stage-zoom button:focus-visible, .pd-spin-reset:focus-visible { outline: 2px solid var(--pd-selected); outline-offset: 2px; border-radius: 50%; }
 .pd-artwork-logo { width: 100%; height: auto; max-width: none; pointer-events: none; }
 .pd-artwork-text { display: block; min-width: 30cqw; font-family: var(--font-heading); line-height: 1.25; white-space: nowrap; user-select: none; }
 .pd-artwork-wrap { position: absolute; left: -23%; right: -23%; display: flex; transform: translateY(-50%); overflow: hidden; cursor: pointer; }
@@ -130,7 +134,11 @@
 .pd-snap-guide-horizontal { top: 50%; left: -8%; height: 1px; width: 116%; transform: translateY(-50%); }
 
 .pd-stage-zoom { position: absolute; z-index: 4; right: 10px; top: 50%; transform: translateY(-50%); display: grid; gap: 8px; }
-.pd-stage-zoom button { width: 36px; height: 36px; display: grid; place-items: center; background: #fff; border: 1px solid var(--pd-border); border-radius: 50%; box-shadow: 0 2px 6px rgb(20 36 61 / 0.12); color: var(--pd-ink); }
+/* The circle stays 36px to the eye; the button itself is 44px so a thumb can land on it. */
+.pd-stage-zoom button { position: relative; width: 44px; height: 44px; display: grid; place-items: center; background: none; border: 0; color: var(--pd-ink); }
+.pd-stage-zoom button::before { content: ""; position: absolute; width: 36px; height: 36px; border-radius: 50%;
+  background: #fff; border: 1px solid var(--pd-border); box-shadow: 0 2px 6px rgb(20 36 61 / 0.12); }
+.pd-stage-zoom button > * { position: relative; }
 .pd-stage-zoom button:disabled { opacity: 0.35; }
 
 /* Simulated 3D: the body stays, the printed faces wrap round the cylinder */
@@ -146,7 +154,10 @@
   border: 1.5px dashed var(--pd-selected); border-radius: 3px; }
 .pd-spin-face .pd-artwork-element { cursor: default; }
 .pd-spin-zoom { right: 10px; top: 42%; }
-.pd-spin-reset { position: absolute; z-index: 4; left: 12px; bottom: 16px; width: 36px; height: 36px; display: grid; place-items: center;
-  background: #fff; border: 1px solid var(--pd-border); border-radius: 50%; box-shadow: 0 2px 6px rgb(20 36 61 / 0.12); color: var(--pd-ink); }
+.pd-spin-reset { position: absolute; z-index: 4; left: 8px; bottom: 12px; width: 44px; height: 44px; display: grid; place-items: center;
+  background: none; border: 0; color: var(--pd-ink); }
+.pd-spin-reset::before { content: ""; position: absolute; width: 36px; height: 36px; border-radius: 50%;
+  background: #fff; border: 1px solid var(--pd-border); box-shadow: 0 2px 6px rgb(20 36 61 / 0.12); }
+.pd-spin-reset > * { position: relative; }
 .pd-spin-hint { position: absolute; left: 0; right: 0; top: 10px; text-align: center; font-size: 11px; color: var(--pd-muted); pointer-events: none; }
 .pd-artwork-element[data-tappable="true"] { cursor: pointer; pointer-events: auto; }

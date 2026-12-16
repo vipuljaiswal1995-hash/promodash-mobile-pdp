@@ -62,10 +62,15 @@ export const gestureReference = [
   { gesture: "Double tap the product", where: "Big preview, main photo", does: "Zooms to 2x, and back out again", number: "Two taps within 320ms" },
   { gesture: "Drag while zoomed", where: "Big preview, main photo", does: "Pans the product", number: "Stops at the edge of the frame" },
   { gesture: "Drag in 3D", where: "3D view", does: "Turns the tumbler and keeps turning as it eases off", number: "0.45 degrees per pixel, slowing by 6% a frame" },
+  { gesture: "Pinch in 3D", where: "3D view", does: "Zooms the model; a second finger takes over from a turn", number: "Between 1x and 2.6x" },
+  { gesture: "Arrow keys", where: "Big preview", does: "Nudges the selected piece, for precise placement and for people who do not use a touchscreen", number: "0.01 of the print area a press, 0.05 with Shift" },
+  { gesture: "Delete key", where: "Big preview", does: "Removes the selected piece", number: "Backspace does the same" },
 ] as const;
 
 /** Where the prototype stands in for something the real storefront has to do properly. */
 export const handoffNotes = [
+  { area: "Keyboard and screen readers", note: "Every piece of artwork is a labelled control: it takes focus, announces what it is and which side it is on, and answers the arrow keys and Delete. Pieces in the small band are decorative and stay hidden from assistive tech. Keep this when you rebuild it." },
+  { area: "Touch targets", note: "The zoom and reset controls look 36px but their buttons are 44px, which is the smallest comfortable target. Keep the hit area even if the circle changes size." },
   { area: "3D view", note: "The body photo stays still and the printed faces wrap around it, which is true for a cylinder. The live site renders a real model from the catalog API — use that model and keep these controls." },
   { area: "Scrolling", note: "The prototype scrolls inside a container so it can sit in a phone frame. On the site, listen to the window scroll and make the overlays position: fixed." },
   { area: "Keyboard", note: "The drawn keyboard is for the desktop demo only. On a phone the real one opens and use-keyboard-inset.ts keeps the field above it, from visualViewport." },

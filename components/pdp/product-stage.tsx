@@ -1,7 +1,7 @@
 "use client";
 
 import { Ellipsis, Maximize, Minus, Plus, RotateCw, X } from "lucide-react";
-import { useCallback, useRef, useState, type CSSProperties, type PointerEvent } from "react";
+import { useCallback, useRef, useState, type CSSProperties, type KeyboardEvent as ReactKeyboardEvent, type PointerEvent } from "react";
 import { usePdp } from "@/components/pdp/pdp-provider";
 import { playHaptic } from "@/lib/pdp/haptics";
 import { PdImage } from "@/components/ui/pd-image";
@@ -18,6 +18,9 @@ const STAGE_ZOOM_STEP = 0.5;
 const DOUBLE_TAP_WINDOW = 320;
 const TAP_MOVEMENT_ALLOWANCE = 4;
 const SNAP_THRESHOLD = 0.022;
+/** How far one arrow key press moves a piece, and how far with Shift held. */
+const NUDGE_STEP = 0.01;
+const LARGE_NUDGE_STEP = 0.05;
 const ROTATION_SNAP_THRESHOLD = 6;
 const ROTATION_SNAP_ANGLES = [-180, -135, -90, -45, 0, 45, 90, 135, 180];
 
@@ -307,6 +310,40 @@ export function ProductStage({
   };
 
   // The stylesheet centres this with translate(-50%, -50%); keep that and layer the zoom on top.
+  /** What a screen reader announces for a piece, and what the keyboard acts on. */
+  const describeElement = (element: ArtworkElement) =>
+    element.kind === "text"
+      ? `Text, ${element.label || "empty"}, on the ${element.side}`
+      : `Logo, ${element.label || "uploaded artwork"}, on the ${element.side}`;
+
+  const handleArtworkKey = (element: ArtworkElement) => (event: ReactKeyboardEvent<HTMLDivElement>) => {
+    if (event.key === "Enter" || event.key === " ") {
+      event.preventDefault();
+      selectElement(element.id);
+      return;
+    }
+    if (!isInteractive || element.id !== selectedElement?.id) return;
+    if (event.key === "Delete" || event.key === "Backspace") {
+      event.preventDefault();
+      playHaptic("warning");
+      deleteElement(element.id);
+      return;
+    }
+    const step = event.shiftKey ? LARGE_NUDGE_STEP : NUDGE_STEP;
+    const nudges: Record<string, [number, number]> = {
+      ArrowLeft: [-step, 0], ArrowRight: [step, 0], ArrowUp: [0, -step], ArrowDown: [0, step],
+    };
+    const nudge = nudges[event.key];
+    if (!nudge) return;
+    event.preventDefault();
+    // Each press is its own step, so undo walks back through them one at a time.
+    recordCheckpoint();
+    updateSelectedElement({
+      horizontalPosition: limit(element.horizontalPosition + nudge[0], -MOVEMENT_LIMIT, MOVEMENT_LIMIT),
+      verticalPosition: limit(element.verticalPosition + nudge[1], -MOVEMENT_LIMIT, MOVEMENT_LIMIT),
+    });
+  };
+
   const stageObjectStyle: CSSProperties = {
     transform: `translate(-50%, -50%) translate(${stagePan.x}px, ${stagePan.y}px) scale(${stageZoom})`,
     transition: stageGesture.current ? "height 0.28s var(--pd-ease)" : "height 0.28s var(--pd-ease), transform 0.22s var(--pd-ease)",
@@ -358,7 +395,18 @@ export function ProductStage({
                 onPointerUp={endArtworkGesture(element)}
                 onPointerCancel={endArtworkGesture(element)}
                 onClick={isTapToEdit && !isInteractive ? () => selectElement(element.id) : undefined}
+                onKeyDown={handleArtworkKey(element)}
                 data-tappable={isTapToEdit && !isInteractive}
+                {...(isInteractive || isTapToEdit
+                  ? {
+                      role: "button" as const,
+                      tabIndex: 0,
+                      "aria-label": isInteractive
+                        ? `${describeElement(element)}. Arrow keys move it, Delete removes it.`
+                        : `${describeElement(element)}. Opens the editor.`,
+                    }
+                  // The small band is a thumbnail, so its pieces are not controls.
+                  : { "aria-hidden": true })}
               >
                 <ArtworkContent element={element} />
                 {isSelected && !isTypingText && (

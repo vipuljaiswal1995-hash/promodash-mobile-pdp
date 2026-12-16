@@ -49,6 +49,9 @@ function WrappedFace({ sideAngle, spin, elements, onPickArtwork }: { sideAngle: 
   const style: CSSProperties = {
     transform: `translateX(${Math.sin(toRadians(angle)) * 46}%) scaleX(${facing})`,
     opacity: Math.min(1, facing * 1.5),
+    // A face turning away catches less light, which is what sells the curve:
+    // without it two half-turned faces read as two flat panels side by side.
+    filter: `brightness(${(0.72 + 0.28 * facing).toFixed(3)})`,
   };
   return (
     <div className="pd-spin-face" style={style} data-empty={elements.length === 0}>
@@ -80,17 +83,40 @@ export function ProductSpin({ onViewPhotos }: { onViewPhotos: () => void }) {
   const [isTurning, setIsTurning] = useState(false);
   const drag = useRef<{ lastX: number; velocity: number; travelled: number; isCaptured: boolean } | null>(null);
   const momentumFrame = useRef(0);
+  /** Every finger on the surface, so a second one can take over as a pinch. */
+  const fingers = useRef(new Map<number, { x: number; y: number }>());
+  const pinch = useRef<{ spread: number; zoom: number } | null>(null);
 
   useEffect(() => () => cancelAnimationFrame(momentumFrame.current), []);
 
+  /** How far apart two fingers are, which is all a pinch needs. */
+  const spreadOf = () => {
+    const [first, second] = [...fingers.current.values()];
+    if (!first || !second) return 0;
+    return Math.hypot(first.x - second.x, first.y - second.y);
+  };
+
   const beginTurn = (event: PointerEvent<HTMLDivElement>) => {
     cancelAnimationFrame(momentumFrame.current);
+    fingers.current.set(event.pointerId, { x: event.clientX, y: event.clientY });
+    if (fingers.current.size === 2) {
+      // A second finger turns this into a pinch, so stop turning and remember the starting spread.
+      pinch.current = { spread: spreadOf(), zoom };
+      drag.current = null;
+      return;
+    }
     // Capture waits until the finger has really moved: see continueTurn.
     drag.current = { lastX: event.clientX, velocity: 0, travelled: 0, isCaptured: false };
     setIsTurning(true);
   };
 
   const continueTurn = (event: PointerEvent<HTMLDivElement>) => {
+    if (fingers.current.has(event.pointerId)) fingers.current.set(event.pointerId, { x: event.clientX, y: event.clientY });
+    if (pinch.current) {
+      const spread = spreadOf();
+      if (spread > 0 && pinch.current.spread > 0) changeZoom(pinch.current.zoom * (spread / pinch.current.spread));
+      return;
+    }
     if (!drag.current) return;
     const movement = event.clientX - drag.current.lastX;
     const travelled = drag.current.travelled + Math.abs(movement);
@@ -106,7 +132,15 @@ export function ProductSpin({ onViewPhotos }: { onViewPhotos: () => void }) {
     setSpin((current) => normalizeAngle(current - movement * DEGREES_PER_PIXEL));
   };
 
-  const endTurn = () => {
+  const endTurn = (event: PointerEvent<HTMLDivElement>) => {
+    fingers.current.delete(event.pointerId);
+    if (pinch.current) {
+      // Keep pinching while two fingers remain; otherwise the gesture is over.
+      if (fingers.current.size >= 2) { pinch.current = { spread: spreadOf(), zoom }; return; }
+      pinch.current = null;
+      setIsTurning(false);
+      return;
+    }
     const released = drag.current;
     drag.current = null;
     setIsTurning(false);
