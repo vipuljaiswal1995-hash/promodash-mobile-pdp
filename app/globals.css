@@ -1,0 +1,23 @@
+@import "tailwindcss";
+@import "../styles/pdp-base.css";
+@import "../styles/pdp-chrome.css";
+@import "../styles/pdp-configurator.css";
+@import "../styles/pdp-sections.css";
+@import "../styles/prototype.css";
+
+@theme inline {
+  --color-primary: #15243c;
+  --color-muted: #898989;
+  --color-selected: #5d62d9;
+  --color-card: #cecece;
+  --color-inverse: #ffffff;
+  --color-surface: #ffffff;
+  --color-accent-teal: #67d3c3;
+  --font-sans: var(--font-dm-sans, "DM Sans"), sans-serif;
+  --font-heading: var(--font-bricolage-grotesque, "Bricolage Grotesque"), sans-serif;
+}
+
+:root {
+  --font-sans: var(--font-dm-sans, "DM Sans"), sans-serif;
+  --font-heading: var(--font-bricolage-grotesque, "Bricolage Grotesque"), sans-serif;
+}
