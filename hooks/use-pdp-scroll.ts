@@ -8,6 +8,7 @@ export const COMMERCE_BAR_HEIGHT = 64;
 const BAND_GAP = 7;
 const ZONE_HYSTERESIS = 12;
 const HIDE_AFTER_SCROLLING_DOWN = 24;
+const AT_TOP_ALLOWANCE = 8;
 const SHOW_AFTER_SCROLLING_UP = 12;
 const PROGRAMMATIC_SCROLL_DURATION = 340;
 
@@ -22,7 +23,7 @@ export function usePdpScroll({ containerRef, bandHeight, isEditing, onLeaveEditi
   const [scrollZone, setScrollZone] = useState<ScrollZone>("gallery");
   const [scrollDirection, setScrollDirection] = useState<ScrollDirection>("down");
   const [isInlineAddToCartVisible, setIsInlineAddToCartVisible] = useState(false);
-  const [hasScrolledPastPrintMethod, setHasScrolledPastPrintMethod] = useState(false);
+  const [isAtTop, setIsAtTop] = useState(true);
   const isProgrammaticScroll = useRef(false);
   const zoneRef = useRef<ScrollZone>("gallery");
   const directionRef = useRef<ScrollDirection>("down");
@@ -49,6 +50,10 @@ export function usePdpScroll({ containerRef, bandHeight, isEditing, onLeaveEditi
     const maximumScroll = container.scrollHeight - container.clientHeight;
     const scrollTop = Math.min(Math.max(container.scrollTop, 0), maximumScroll);
 
+    // Resting at the very top is not the same as scrolling down to it: the bar greets
+    // them there, then dissolves the moment they move.
+    setIsAtTop(scrollTop <= AT_TOP_ALLOWANCE);
+
     const isMovingDown = directionRef.current === "down";
     turningPoint.current = isMovingDown ? Math.max(turningPoint.current, scrollTop) : Math.min(turningPoint.current, scrollTop);
     const distanceFromTurn = scrollTop - turningPoint.current;
@@ -67,15 +72,6 @@ export function usePdpScroll({ containerRef, bandHeight, isEditing, onLeaveEditi
           buttonBounds.top < containerBounds.bottom - COMMERCE_BAR_HEIGHT &&
           buttonBounds.bottom > containerBounds.top + COMPACT_BAND_HEIGHT,
       ),
-    );
-
-    // Someone who only scrolls never opens a step, so reaching past the print method
-    // has to count on its own: otherwise the bar stays hidden for the rest of the page.
-    const printMethodStep = container.querySelector('[data-pdp-marker="step-3"]');
-    const printMethodBottom = printMethodStep?.getBoundingClientRect().bottom;
-    const bandHeightNow = latest.current.bandHeight || COMPACT_BAND_HEIGHT;
-    setHasScrolledPastPrintMethod(
-      printMethodBottom !== undefined && printMethodBottom - containerBounds.top < bandHeightNow + 40,
     );
 
     if (isProgrammaticScroll.current) return;
@@ -157,5 +153,5 @@ export function usePdpScroll({ containerRef, bandHeight, isEditing, onLeaveEditi
     };
   }, [cancelProgrammaticScroll, containerRef, measure]);
 
-  return { scrollZone, scrollDirection, isInlineAddToCartVisible, hasScrolledPastPrintMethod, scrollToMarker, scrollToPosition };
+  return { scrollZone, scrollDirection, isInlineAddToCartVisible, isAtTop, scrollToMarker, scrollToPosition };
 }

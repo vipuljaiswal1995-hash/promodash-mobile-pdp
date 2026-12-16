@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowRight, Bookmark, Check, ChevronDown, Ellipsis, GripVertical, ShieldCheck, Sparkles, TriangleAlert, Truck, Type, Upload } from "lucide-react";
+import { ArrowRight, Bookmark, Check, ChevronDown, Ellipsis, GripVertical, ShieldCheck, TriangleAlert, Truck, Type, Upload } from "lucide-react";
 import type { ReactNode } from "react";
 import { usePdp } from "@/components/pdp/pdp-provider";
 import { stepTitles } from "@/components/pdp/mobile-preview-band";
@@ -115,7 +115,6 @@ function ArtworkStep() {
           </div>
         </div>
       )}
-      <button type="button" className="pd-assistant-row" onClick={() => showToast("AI Design Assistant: see Figma MH01 to MH09")}><i><Sparkles size={20} /></i><span><strong>AI Design Assistant</strong>Describe it and we’ll lay it out on your tumbler</span><ArrowRight size={18} /></button>
       <p className="pd-note pd-note-icon"><ShieldCheck size={16} strokeWidth={1.5} />{elementsOnSide.length ? "Drag the logo on the preview to move it, pull a corner to resize. A real person checks the file and you approve a free digital proof before printing." : "A real person checks every file. You'll approve a free digital proof before anything prints — or skip artwork for now and add it later."}</p>
       <NextButton step={3} label="Pick a print method" />
     </>
@@ -199,14 +198,16 @@ function QuantityAndOrderStep() {
 }
 
 export function ConfiguratorSteps() {
-  const { selection, price, openSheet } = usePdp();
+  const { selection, price, openSheet, isEditing } = usePdp();
   const method = printMethods[selection.printMethodId];
   const shipping = shippingSpeeds[selection.shippingSpeed];
   const firstElement = selection.artworkElements[0];
   const colorName = productColors.find((color) => color.id === selection.colorId)?.name;
   return (
     <div className="pd-pdp-steps" data-pdp-marker="steps">
-      <StepCard step={1} summary={`${colorName} · ${selection.size}`}><ColorAndSizeStep /></StepCard>
+      {/* Editing fills the screen with the product, so the settled colour row stands aside
+          and the artwork step leads: see scrollToEditingPosition, which scrolls to step 2. */}
+      {!isEditing && <StepCard step={1} summary={`${colorName} · ${selection.size}`}><ColorAndSizeStep /></StepCard>}
       <StepCard step={2} summary={firstElement ? `${firstElement.label} · ${capitalise(firstElement.side)}` : "No artwork yet"}><ArtworkStep /></StepCard>
       <StepCard step={3} summary={firstElement ? `${method.name} · ${formatPrice(method.price)} /ea` : "After artwork"} aside={<button type="button" className="pd-link" onClick={() => openSheet("print-help")}>Need help?</button>}><PrintMethodStep /></StepCard>
       <StepCard step={4} summary={`${shipping.name} · ${shipping.shortDate}`} aside={<span className="pd-badge pd-badge-success">ARRIVES {shipping.arrivalDate.toUpperCase()}</span>}><ShippingStep /></StepCard>

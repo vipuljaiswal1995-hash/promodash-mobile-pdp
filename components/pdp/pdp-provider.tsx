@@ -102,7 +102,6 @@ export function PdpProvider({ children, startsOnListingPage = false }: { childre
   const [isOnListingPage, setIsOnListingPage] = useState(startsOnListingPage);
   // The print method has a sensible default, so track the moment they actually settle on one:
   // the Add to cart bar stays out of the way until then.
-  const [hasChosenPrintMethod, setHasChosenPrintMethod] = useState(false);
   const [uploadProgress, setUploadProgress] = useState<number | null>(null);
   const [isAddingToCart, setIsAddingToCart] = useState(false);
   const [cartItemCount, setCartItemCount] = useState(0);
@@ -142,8 +141,7 @@ export function PdpProvider({ children, startsOnListingPage = false }: { childre
     isPreviewEnlarged,
     isKeyboardOpen,
     isInlineAddToCartVisible: scroll.isInlineAddToCartVisible,
-    // Either they picked a method, or they simply scrolled past that step.
-    isPastPrintMethod: hasChosenPrintMethod || scroll.hasScrolledPastPrintMethod,
+    isAtTop: scroll.isAtTop,
     activeSheet,
   });
 
@@ -168,7 +166,8 @@ export function PdpProvider({ children, startsOnListingPage = false }: { childre
   }, []);
 
   const scrollToEditingPosition = useCallback(
-    () => scrollToMarker("steps", enlargedBandHeight + 6, "steps"),
+    // Step 2 itself, so the artwork they are working on is the first thing below the preview.
+    () => scrollToMarker("step-2", enlargedBandHeight + 6, "steps"),
     [enlargedBandHeight, scrollToMarker],
   );
 
@@ -182,7 +181,6 @@ export function PdpProvider({ children, startsOnListingPage = false }: { childre
   const openStep = useCallback((step: StepNumber) => {
     clearEditingState();
     // Reaching shipping or quantity means the print method behind them is settled.
-    if (step > 3) setHasChosenPrintMethod(true);
     setActiveStep(step);
     scrollToMarker(`step-${step}`, COMPACT_BAND_HEIGHT + 7, "steps");
   }, [clearEditingState, scrollToMarker]);
@@ -298,7 +296,6 @@ export function PdpProvider({ children, startsOnListingPage = false }: { childre
     clearEditingState();
     setActiveSheet(null);
     setOptions(initialOptions);
-    setHasChosenPrintMethod(false);
     setActiveStep(1);
     setActiveSide("front");
     setCartItemCount(0);
@@ -322,7 +319,6 @@ export function PdpProvider({ children, startsOnListingPage = false }: { childre
     isTypingText, isKeyboardOpen, keyboard, enlargedStageHeight, uploadProgress, isAddingToCart, cartItemCount, toastMessage,
     canUndo: history.canUndo, canRedo: history.canRedo,
     updateSelection: (changes) => {
-      if (changes.printMethodId !== undefined) setHasChosenPrintMethod(true);
       setOptions((current) => ({ ...current, ...changes }));
     },
     openStep, setActiveSide, openSheet: setActiveSheet, closeSheet: () => setActiveSheet(null), openTray: setActiveTray,

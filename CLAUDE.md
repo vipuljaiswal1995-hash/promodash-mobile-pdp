@@ -26,10 +26,11 @@ No environment variables are needed. Without them the app runs on sample data an
 
 - [ ] Arriving: the bottom nav dissolves and the Add to cart bar fades in
 - [ ] Scrolling into the steps: the small preview band replaces the header
-- [ ] Customizing: the Add to cart bar stays away, scrolling either way, until a print method is picked
-- [ ] Print method picked: the bar hides going down and comes back going up
+- [ ] Scrolling: the Add to cart bar dissolves the moment you move off the top, and comes back on the way up
+- [ ] Editing artwork or text: the bar stays away whichever way you scroll — this is the only thing that overrides the scroll
 - [ ] Uploading a logo: the big preview opens, the header and the Add to cart bar are both gone
-- [ ] Minimise: the small band comes back; the Add to cart bar waits for the print method
+- [ ] While editing, Color & size steps out of the list and step 2 sits directly under the preview; it comes back on Minimise
+- [ ] Minimise: the small band comes back, and the Add to cart bar returns to following the scroll
 - [ ] Add text: the field sits above the keyboard and the Add to cart bar stays away
 - [ ] Step 5: the sticky bar hides once the Add to cart button inside the step is on screen
 - [ ] Below the steps: the header hides going down and returns going up
@@ -50,13 +51,13 @@ Direct manipulation, on the big preview:
 - [ ] Pinch the 3D model to zoom it, not just the + and - buttons
 - [ ] With a keyboard: Tab to a piece, arrow keys nudge it, Shift makes a bigger step, Delete removes it, and undo walks back one nudge at a time
 - [ ] Every control in the gallery is at least 44px to the thumb, and focus is visible on each one
-- [ ] Scroll the whole page without touching a step: the Add to cart bar waits through the steps, then follows the scroll once the print method is behind you — below the steps it comes back on any scroll up
-- [ ] Scrolling past the print method counts, not just picking one: someone who only scrolls still gets the bar back
+- [ ] Scroll the whole page without touching a step: the Add to cart bar follows the scroll the whole way, hiding downward and returning on any scroll up
 
 ## If the owner asks for changes
 
 - What shows when: `lib/pdp/resolve-pdp-chrome.ts`. Update its tests and `lib/pdp/chrome-descriptions.ts`, which feeds the rules on the page
 - Gestures on the artwork and the product: `components/pdp/product-stage.tsx`
+- The AI Design Assistant is out for this phase. Its row lived in `ArtworkStep` in `components/pdp/configurator-steps.tsx`; `.pd-assistant-row` in `styles/pdp-configurator.css` is still there for when it returns
 - The simulated 3D view: `components/pdp/product-spin.tsx`. The body photo stays put and the printed faces wrap round it, because a plain tumbler is a cylinder. The live site renders a real model from the catalog API; swap this out when that model is available
 - Scroll distances: `hooks/use-pdp-scroll.ts`
 - Movement and timing: `styles/pdp-chrome.css`

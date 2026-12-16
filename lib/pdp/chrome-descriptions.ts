@@ -10,7 +10,6 @@ export const reasonDescriptions: Record<ChromeReason, string> = {
   "reading-down": "They are scrolling down.",
   "scrolling-up": "They scrolled back up.",
   "inline-add-to-cart-visible": "The Add to cart button inside step 5 is on screen.",
-  customizing: "They are in the steps making it theirs, so nothing rushes them to the cart. Picking a print method, or simply scrolling past that step, counts as reaching the other side of it.",
   "main-action": "This is the main action on the page.",
   "reading-sections": "They are below the steps.",
   "not-in-sections": "They are not below the steps yet.",
@@ -24,10 +23,11 @@ export const previewBandDescriptions: Record<PreviewBandMode, string> = {
 
 export const chromeRules = [
   { moment: "Arriving from the listing", header: "Shows", previewBand: "Hidden", addToCartBar: "Fades in", bottomNav: "Dissolves" },
-  { moment: "Looking at the photos", header: "Shows", previewBand: "Hidden", addToCartBar: "Shows", bottomNav: "Hidden" },
-  { moment: "In the steps, print method not yet behind them", header: "Hidden", previewBand: "Small, 177px", addToCartBar: "Hidden", bottomNav: "Hidden" },
-  { moment: "In the steps, print method behind them, scrolling down", header: "Hidden", previewBand: "Small, 177px", addToCartBar: "Hidden", bottomNav: "Hidden" },
-  { moment: "In the steps, print method behind them, scrolling up", header: "Hidden", previewBand: "Small, 177px", addToCartBar: "Shows", bottomNav: "Hidden" },
+  { moment: "At the top, before they have moved", header: "Shows", previewBand: "Hidden", addToCartBar: "Shows", bottomNav: "Hidden" },
+  { moment: "Among the photos, scrolling down", header: "Shows", previewBand: "Hidden", addToCartBar: "Dissolves", bottomNav: "Hidden" },
+  { moment: "Among the photos, scrolling up", header: "Shows", previewBand: "Hidden", addToCartBar: "Shows", bottomNav: "Hidden" },
+  { moment: "In the steps, scrolling down", header: "Hidden", previewBand: "Small, 177px", addToCartBar: "Hidden", bottomNav: "Hidden" },
+  { moment: "In the steps, scrolling up", header: "Hidden", previewBand: "Small, 177px", addToCartBar: "Shows", bottomNav: "Hidden" },
   { moment: "Big preview open, nothing selected", header: "Hidden", previewBand: "Big, 426px", addToCartBar: "Follows the rules above", bottomNav: "Hidden" },
   { moment: "Editing artwork or text", header: "Hidden", previewBand: "Big, 426px", addToCartBar: "Hidden", bottomNav: "Hidden" },
   { moment: "Typing, keyboard open", header: "Stays as it was", previewBand: "Stays as it was", addToCartBar: "Hidden", bottomNav: "Hidden" },

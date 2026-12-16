@@ -12,7 +12,7 @@ export interface PdpChromeInput {
   isPreviewEnlarged: boolean;
   isKeyboardOpen: boolean;
   isInlineAddToCartVisible: boolean;
-  isPastPrintMethod: boolean;
+  isAtTop: boolean;
   activeSheet: ActiveSheet | null;
 }
 
@@ -26,7 +26,6 @@ export type ChromeReason =
   | "reading-down"
   | "scrolling-up"
   | "inline-add-to-cart-visible"
-  | "customizing"
   | "main-action"
   | "reading-sections"
   | "not-in-sections";
@@ -68,12 +67,10 @@ function resolveCommerceBar(input: PdpChromeInput): ChromeElement {
   // The quantity sheet lifts the bar above itself, so it stays whatever else is on screen.
   if (input.activeSheet === "quantity") return show("main-action");
   if (input.isInlineAddToCartVisible) return hide("inline-add-to-cart-visible");
-  // Looking at the photos: the bar is the main action and always sits there.
-  if (input.scrollZone === "gallery") return show("main-action");
-  // In the steps: the bar stays out of the way until the print method is behind them,
-  // either because they picked one or because they scrolled past that step.
-  if (input.scrollZone === "steps" && !input.isPastPrintMethod) return hide("customizing");
-  // Everywhere else, including below the steps, it follows the scroll like the header does.
+  // Landing on the page, before they have moved: the bar greets them.
+  if (input.isAtTop) return show("main-action");
+  // Everywhere else it follows the scroll. Editing, handled above, is the only state
+  // that keeps the bar away whichever way they are going.
   return input.scrollDirection === "up" ? show("scrolling-up") : hide("reading-down");
 }
 
