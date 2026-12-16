@@ -113,8 +113,15 @@
 .pd-listing-placeholder > i[data-short] { width: 60%; margin-bottom: 16px; }
 
 /* Direct manipulation: pinch, drag and zoom on the enlarged product stage */
-.pd-product-stage[data-interactive="true"] { touch-action: none; }
+/* Gesture arbitration on the photo carousel: one finger still swipes between photos,
+   but a second finger, or a zoomed-in product, hands the gesture to the stage. */
+.pd-product-stage[data-interactive="true"],
+.pd-product-stage[data-zoomed="true"],
+.pd-product-stage[data-gesturing="true"] { touch-action: none; }
 .pd-product-stage[data-zoomed="true"] { cursor: grab; }
+/* While the product is zoomed the carousel must not steal the drag. */
+.pd-pdp-mobile-gallery-track:has(.pd-product-stage[data-zoomed="true"]),
+.pd-pdp-mobile-gallery-track:has(.pd-product-stage[data-gesturing="true"]) { overflow-x: hidden; touch-action: none; }
 .pd-product-stage-object { will-change: transform; }
 
 .pd-snap-guide { position: absolute; z-index: 2; background: var(--pd-selected); opacity: 0; transition: opacity 0.12s; pointer-events: none; }

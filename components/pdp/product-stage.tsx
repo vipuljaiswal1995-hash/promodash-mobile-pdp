@@ -3,6 +3,7 @@
 import { Ellipsis, Maximize, Minus, Plus, RotateCw, X } from "lucide-react";
 import { useCallback, useRef, useState, type CSSProperties, type PointerEvent } from "react";
 import { usePdp } from "@/components/pdp/pdp-provider";
+import { playHaptic } from "@/lib/pdp/haptics";
 import { PdImage } from "@/components/ui/pd-image";
 import type { ArtworkElement } from "@/lib/pdp/types";
 
@@ -77,7 +78,18 @@ function ArtworkContent({ element }: { element: ArtworkElement }) {
   return <span className="pd-artwork-text" style={textStyle}>{element.label || "Your text"}</span>;
 }
 
-export function ProductStage({ isInteractive = false, isTapToEdit = false }: { isInteractive?: boolean; isTapToEdit?: boolean }) {
+export function ProductStage({
+  isInteractive = false,
+  isTapToEdit = false,
+  canZoomProduct,
+}: {
+  /** Drag, pinch and rotate the artwork itself. The big preview only. */
+  isInteractive?: boolean;
+  /** A plain tap on a piece of artwork opens the big preview with it selected. */
+  isTapToEdit?: boolean;
+  /** Pinch, pan and double tap to zoom the product. Defaults to wherever artwork can be manipulated. */
+  canZoomProduct?: boolean;
+}) {
   const {
     selection, activeSide, selectedElement, selectElement, startTyping, updateSelectedElement,
     recordCheckpoint, deleteElement, openSheet, isTypingText,
@@ -90,9 +102,13 @@ export function ProductStage({ isInteractive = false, isTapToEdit = false }: { i
   const stageGesture = useRef<StageGesture | null>(null);
   const lastTap = useRef({ time: 0, elementId: "" });
 
+  const canZoom = canZoomProduct ?? isInteractive;
   const [stageZoom, setStageZoom] = useState(1);
   const [stagePan, setStagePan] = useState<PointerPosition>({ x: 0, y: 0 });
   const [activeGuides, setActiveGuides] = useState({ horizontal: false, vertical: false });
+  // A second finger means a pinch, not a swipe across the photos.
+  const [isGesturing, setIsGesturing] = useState(false);
+  const latchedGuides = useRef({ horizontal: false, vertical: false });
 
   const elementsOnSide = selection.artworkElements.filter((element) => element.side === activeSide);
   const isZoomed = stageZoom > SMALLEST_STAGE_ZOOM;
@@ -171,7 +187,12 @@ export function ProductStage({ isInteractive = false, isTapToEdit = false }: { i
       const vertical = gesture.element.verticalPosition + verticalDistance / (zoneBounds.height * stageZoom);
       const snappedHorizontal = snapTo(horizontal, 0, SNAP_THRESHOLD);
       const snappedVertical = snapTo(vertical, 0, SNAP_THRESHOLD);
-      setActiveGuides({ vertical: snappedHorizontal === 0, horizontal: snappedVertical === 0 });
+      const nextGuides = { vertical: snappedHorizontal === 0, horizontal: snappedVertical === 0 };
+      const previousGuides = latchedGuides.current;
+      // Buzz on the edge where it latches, not on every frame of the drag.
+      if ((nextGuides.vertical && !previousGuides.vertical) || (nextGuides.horizontal && !previousGuides.horizontal)) playHaptic("snap");
+      latchedGuides.current = nextGuides;
+      setActiveGuides(nextGuides);
       updateSelectedElement({
         horizontalPosition: limit(snappedHorizontal, -MOVEMENT_LIMIT, MOVEMENT_LIMIT),
         verticalPosition: limit(snappedVertical, -MOVEMENT_LIMIT, MOVEMENT_LIMIT),
@@ -191,6 +212,7 @@ export function ProductStage({ isInteractive = false, isTapToEdit = false }: { i
     event.stopPropagation();
     artworkPointers.current.delete(event.pointerId);
     const gesture = artworkGesture.current;
+    latchedGuides.current = { horizontal: false, vertical: false };
     setActiveGuides({ horizontal: false, vertical: false });
     if (artworkPointers.current.size > 0) return;
     artworkGesture.current = null;
@@ -201,6 +223,7 @@ export function ProductStage({ isInteractive = false, isTapToEdit = false }: { i
     const isDoubleTap = now - lastTap.current.time < DOUBLE_TAP_WINDOW && lastTap.current.elementId === element.id;
     lastTap.current = { time: now, elementId: element.id };
     if (element.id !== selectedElement?.id) {
+      playHaptic("light");
       selectElement(element.id);
       return;
     }
@@ -210,8 +233,9 @@ export function ProductStage({ isInteractive = false, isTapToEdit = false }: { i
   // ------------------------------------------------------------------ stage
 
   const beginStageGesture = (event: PointerEvent<HTMLDivElement>) => {
-    if (!isInteractive) return;
+    if (!canZoom) return;
     stagePointers.current.set(event.pointerId, { x: event.clientX, y: event.clientY });
+    if (stagePointers.current.size >= 2) setIsGesturing(true);
     if (stagePointers.current.size === 2) {
       const [first, second] = [...stagePointers.current.values()];
       stageGesture.current = {
@@ -265,11 +289,12 @@ export function ProductStage({ isInteractive = false, isTapToEdit = false }: { i
     // Fingers that began on a piece of artwork are not the stage's to interpret: their pointerup
     // still bubbles through here, and two of them in a row would read as a double tap to zoom.
     const wasTrackedByStage = stagePointers.current.delete(event.pointerId);
+    if (stagePointers.current.size === 0) setIsGesturing(false);
     if (!wasTrackedByStage) return;
     const gesture = stageGesture.current;
     if (stagePointers.current.size > 0) return;
     stageGesture.current = null;
-    if (!isInteractive || gesture?.hasMoved) return;
+    if (!canZoom || gesture?.hasMoved) return;
 
     // Double tap on empty product: zoom in, or back out again.
     const now = Date.now();
@@ -292,6 +317,7 @@ export function ProductStage({ isInteractive = false, isTapToEdit = false }: { i
       className="pd-product-stage"
       data-interactive={isInteractive}
       data-zoomed={isZoomed}
+      data-gesturing={isGesturing}
       onPointerDown={beginStageGesture}
       onPointerMove={continueStageGesture}
       onPointerUp={endStageGesture}
@@ -338,7 +364,7 @@ export function ProductStage({ isInteractive = false, isTapToEdit = false }: { i
                 {isSelected && !isTypingText && (
                   <div className="pd-selection-handles" style={{ zoom: element.kind === "text" ? 1 / element.scale : undefined }}>
                     <button type="button" className="pd-selection-button pd-selection-more" aria-label="More" onPointerDown={(event) => event.stopPropagation()} onClick={() => openSheet("element-menu")}><Ellipsis size={16} className="rotate-90" /></button>
-                    <button type="button" className="pd-selection-button pd-selection-delete" aria-label="Delete" onPointerDown={(event) => event.stopPropagation()} onClick={() => deleteElement(element.id)}><X size={14} /></button>
+                    <button type="button" className="pd-selection-button pd-selection-delete" aria-label="Delete" onPointerDown={(event) => event.stopPropagation()} onClick={() => { playHaptic("warning"); deleteElement(element.id); }}><X size={14} /></button>
                     <span className="pd-selection-corner pd-selection-corner-left" onPointerDown={beginArtworkGesture("resize", element)} onPointerMove={continueArtworkGesture} onPointerUp={endArtworkGesture(element)} />
                     <span className="pd-selection-corner pd-selection-corner-right" onPointerDown={beginArtworkGesture("resize", element)} onPointerMove={continueArtworkGesture} onPointerUp={endArtworkGesture(element)} />
                     <span className="pd-selection-button pd-selection-rotate" role="img" aria-label="Rotate" onPointerDown={beginArtworkGesture("rotate", element)} onPointerMove={continueArtworkGesture} onPointerUp={endArtworkGesture(element)}><RotateCw size={14} /></span>
@@ -350,7 +376,7 @@ export function ProductStage({ isInteractive = false, isTapToEdit = false }: { i
         </div>
       </div>
 
-      {isInteractive && (
+      {canZoom && (
         <div className="pd-stage-zoom" role="group" aria-label="Zoom the product">
           <button type="button" aria-label="Zoom in" disabled={stageZoom >= LARGEST_STAGE_ZOOM} onPointerDown={(event) => event.stopPropagation()} onClick={() => changeStageZoom(stageZoom + STAGE_ZOOM_STEP)}><Plus size={16} strokeWidth={1.75} /></button>
           <button type="button" aria-label="Zoom out" disabled={stageZoom <= SMALLEST_STAGE_ZOOM} onPointerDown={(event) => event.stopPropagation()} onClick={() => changeStageZoom(stageZoom - STAGE_ZOOM_STEP)}><Minus size={16} strokeWidth={1.75} /></button>

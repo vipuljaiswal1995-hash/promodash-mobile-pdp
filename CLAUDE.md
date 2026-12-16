@@ -44,6 +44,9 @@ Direct manipulation, on the big preview:
 - [ ] Pinch anywhere else to zoom the product, drag to pan, double tap to zoom in and out
 - [ ] The +, - and fit buttons zoom the product; fit returns it to the frame
 - [ ] 3D View: drag to turn the tumbler, it keeps turning and eases off; zoom and reset work; View Photos goes back
+- [ ] Tap artwork on the 3D model: it closes 3D and opens the editor with that piece selected, on the side it was tapped
+- [ ] A drag that starts on artwork turns the model instead of opening the editor
+- [ ] On Android, a short buzz when artwork snaps to the middle, is selected or is deleted. iOS has no equivalent, so every snap also shows a guide line
 
 ## If the owner asks for changes
 

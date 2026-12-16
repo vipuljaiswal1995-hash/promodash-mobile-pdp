@@ -48,3 +48,27 @@ export const scrollNumbers = [
   { label: "Jump to the next step", amount: "340ms" },
   { label: "Reduced motion turned on", amount: "No movement, only show and hide" },
 ];
+
+/** Everything a developer needs to reproduce the touch behaviour, with the numbers it was built to. */
+export const gestureReference = [
+  { gesture: "Tap artwork", where: "Big preview, main photo, 3D view", does: "Selects it, and opens the big preview when the tap came from elsewhere", number: "Under 4px of movement counts as a tap" },
+  { gesture: "Tap selected text", where: "Big preview", does: "Opens the keyboard on that text", number: "Second tap within 320ms also counts" },
+  { gesture: "Drag artwork", where: "Big preview", does: "Moves it inside the print area", number: "Stops at 0.4 of the print area from the middle" },
+  { gesture: "Pinch artwork", where: "Big preview", does: "Resizes it from the size it was when the fingers landed", number: "Between 0.35x and 1.25x" },
+  { gesture: "Turn two fingers", where: "Big preview", does: "Rotates it", number: "Snaps within 6 degrees of every 45" },
+  { gesture: "Snap to middle", where: "Big preview", does: "Latches to the centre line and shows a guide", number: "Within 0.022 of the print area, then one short buzz" },
+  { gesture: "Corner handle", where: "Big preview", does: "Resizes with one finger, for people who do not pinch", number: "Same limits as the pinch" },
+  { gesture: "Pinch the product", where: "Big preview, main photo", does: "Zooms the product, two fingers also pan it", number: "Between 1x and 3x" },
+  { gesture: "Double tap the product", where: "Big preview, main photo", does: "Zooms to 2x, and back out again", number: "Two taps within 320ms" },
+  { gesture: "Drag while zoomed", where: "Big preview, main photo", does: "Pans the product", number: "Stops at the edge of the frame" },
+  { gesture: "Drag in 3D", where: "3D view", does: "Turns the tumbler and keeps turning as it eases off", number: "0.45 degrees per pixel, slowing by 6% a frame" },
+] as const;
+
+/** Where the prototype stands in for something the real storefront has to do properly. */
+export const handoffNotes = [
+  { area: "3D view", note: "The body photo stays still and the printed faces wrap around it, which is true for a cylinder. The live site renders a real model from the catalog API — use that model and keep these controls." },
+  { area: "Scrolling", note: "The prototype scrolls inside a container so it can sit in a phone frame. On the site, listen to the window scroll and make the overlays position: fixed." },
+  { area: "Keyboard", note: "The drawn keyboard is for the desktop demo only. On a phone the real one opens and use-keyboard-inset.ts keeps the field above it, from visualViewport." },
+  { area: "Haptics", note: "navigator.vibrate is Android only. iOS has no web equivalent, so every snap also shows a guide line and never relies on the buzz." },
+  { area: "Photo carousel", note: "One finger still swipes between photos. A second finger, or a zoomed-in product, hands the gesture to the stage instead." },
+];

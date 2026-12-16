@@ -20,6 +20,7 @@ const ZOOM_STEP = 0.4;
 const SIDE_ANGLES: Record<string, number> = { front: 0, right: 90, back: 180, left: -90 };
 const FRICTION = 0.94;
 const SMALLEST_MOMENTUM = 0.08;
+const TAP_MOVEMENT_ALLOWANCE = 6;
 
 const limit = (amount: number, minimum: number, maximum: number) => Math.min(maximum, Math.max(minimum, amount));
 const toRadians = (degrees: number) => (degrees * Math.PI) / 180;
@@ -41,7 +42,7 @@ function ArtworkContent({ element }: { element: ArtworkElement }) {
 }
 
 /** One printable face, wrapped onto the curve of the tumbler at the angle it is turned to. */
-function WrappedFace({ sideAngle, spin, elements }: { sideAngle: number; spin: number; elements: ArtworkElement[] }) {
+function WrappedFace({ sideAngle, spin, elements, onPickArtwork }: { sideAngle: number; spin: number; elements: ArtworkElement[]; onPickArtwork: (elementId: string) => void }) {
   const angle = normalizeAngle(sideAngle - spin);
   const facing = Math.cos(toRadians(angle));
   if (facing <= 0.06) return null;
@@ -53,7 +54,11 @@ function WrappedFace({ sideAngle, spin, elements }: { sideAngle: number; spin: n
     <div className="pd-spin-face" style={style} data-empty={elements.length === 0}>
       {elements.map((element) => (
         <div
-          key={element.id} className="pd-artwork-element" data-kind={element.kind}
+          key={element.id} className="pd-artwork-element" data-kind={element.kind} data-tappable="true"
+          role="button" tabIndex={0}
+          aria-label={`Edit ${element.kind === "text" ? element.label || "your text" : "your logo"}`}
+          onClick={() => onPickArtwork(element.id)}
+          onKeyDown={(event) => { if (event.key === "Enter" || event.key === " ") onPickArtwork(element.id); }}
           style={{
             left: `${50 + element.horizontalPosition * 100}%`, top: `${50 + element.verticalPosition * 100}%`,
             transform: `translate(-50%, -50%) rotate(${element.rotation}deg)`,
@@ -69,26 +74,35 @@ function WrappedFace({ sideAngle, spin, elements }: { sideAngle: number; spin: n
 }
 
 export function ProductSpin({ onViewPhotos }: { onViewPhotos: () => void }) {
-  const { selection, activeSide } = usePdp();
+  const { selection, activeSide, selectElement, setActiveSide } = usePdp();
   const [spin, setSpin] = useState(SIDE_ANGLES[activeSide] ?? 0);
   const [zoom, setZoom] = useState(SMALLEST_ZOOM);
   const [isTurning, setIsTurning] = useState(false);
-  const drag = useRef<{ lastX: number; velocity: number } | null>(null);
+  const drag = useRef<{ lastX: number; velocity: number; travelled: number; isCaptured: boolean } | null>(null);
   const momentumFrame = useRef(0);
 
   useEffect(() => () => cancelAnimationFrame(momentumFrame.current), []);
 
   const beginTurn = (event: PointerEvent<HTMLDivElement>) => {
     cancelAnimationFrame(momentumFrame.current);
-    try { event.currentTarget.setPointerCapture(event.pointerId); } catch { /* capture is optional */ }
-    drag.current = { lastX: event.clientX, velocity: 0 };
+    // Capture waits until the finger has really moved: see continueTurn.
+    drag.current = { lastX: event.clientX, velocity: 0, travelled: 0, isCaptured: false };
     setIsTurning(true);
   };
 
   const continueTurn = (event: PointerEvent<HTMLDivElement>) => {
     if (!drag.current) return;
     const movement = event.clientX - drag.current.lastX;
-    drag.current = { lastX: event.clientX, velocity: movement };
+    const travelled = drag.current.travelled + Math.abs(movement);
+    // Capturing the pointer keeps the tumbler turning when the finger slides off the surface,
+    // but it also sends that finger's tap to the surface instead of the artwork under it.
+    // So hold off until the finger has moved far enough that this is a turn and not a tap.
+    let isCaptured = drag.current.isCaptured;
+    if (!isCaptured && travelled > TAP_MOVEMENT_ALLOWANCE) {
+      try { event.currentTarget.setPointerCapture(event.pointerId); isCaptured = true; }
+      catch { /* The pointer was already released, or is synthetic. Turning still works. */ }
+    }
+    drag.current = { lastX: event.clientX, velocity: movement, travelled, isCaptured };
     setSpin((current) => normalizeAngle(current - movement * DEGREES_PER_PIXEL));
   };
 
@@ -115,6 +129,20 @@ export function ProductSpin({ onViewPhotos }: { onViewPhotos: () => void }) {
     setZoom(SMALLEST_ZOOM);
   }, [activeSide]);
 
+  /**
+   * Tapping a piece on the model takes them straight to editing it, on the right side.
+   * This hangs off click, not pointerup, and the surface only captures the pointer once the
+   * finger has moved: a captured pointer sends both to the surface instead of the artwork.
+   */
+  const pickArtwork = useCallback((elementId: string, side: string) => {
+    // Turning the tumbler with a finger that happened to land on the artwork is not a tap.
+    if ((drag.current?.travelled ?? 0) > TAP_MOVEMENT_ALLOWANCE) return;
+    cancelAnimationFrame(momentumFrame.current);
+    setActiveSide(side as Parameters<typeof setActiveSide>[0]);
+    onViewPhotos();
+    selectElement(elementId);
+  }, [onViewPhotos, selectElement, setActiveSide]);
+
   const facingSide = Object.keys(SIDE_ANGLES).reduce((closest, side) =>
     Math.abs(normalizeAngle(SIDE_ANGLES[side] - spin)) < Math.abs(normalizeAngle(SIDE_ANGLES[closest] - spin)) ? side : closest, "front");
 
@@ -134,6 +162,7 @@ export function ProductSpin({ onViewPhotos }: { onViewPhotos: () => void }) {
               <WrappedFace
                 key={side} sideAngle={SIDE_ANGLES[side]} spin={spin}
                 elements={selection.artworkElements.filter((element) => element.side === side && element.wrapMode === "none")}
+                onPickArtwork={(elementId) => pickArtwork(elementId, side)}
               />
             ))}
           </div>
