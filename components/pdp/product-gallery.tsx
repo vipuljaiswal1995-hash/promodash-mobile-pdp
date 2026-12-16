@@ -34,7 +34,7 @@ export function ProductGallery() {
           ) : (
             <>
               <div className="pd-pdp-mobile-gallery-track" ref={trackRef} onScroll={(event) => setActiveImage(Math.round(event.currentTarget.scrollLeft / event.currentTarget.clientWidth))}>
-                {galleryImages.map((imagePath, imageIndex) => <div key={imageIndex}>{imagePath ? <PdImage src={imagePath} alt="" /> : <ProductStage />}</div>)}
+                {galleryImages.map((imagePath, imageIndex) => <div key={imageIndex}>{imagePath ? <PdImage src={imagePath} alt="" /> : <ProductStage isTapToEdit />}</div>)}
               </div>
               <button type="button" aria-label="Previous photo" className="pd-gallery-arrow" disabled={activeImage === 0} onClick={() => showImage(activeImage - 1)}><ArrowLeft size={16} /></button>
               <button type="button" aria-label="Next photo" className="pd-gallery-arrow" data-side="right" disabled={activeImage === galleryImages.length - 1} onClick={() => showImage(activeImage + 1)}><ArrowRight size={16} /></button>

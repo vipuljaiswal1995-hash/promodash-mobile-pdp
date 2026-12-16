@@ -77,7 +77,7 @@ function ArtworkContent({ element }: { element: ArtworkElement }) {
   return <span className="pd-artwork-text" style={textStyle}>{element.label || "Your text"}</span>;
 }
 
-export function ProductStage({ isInteractive = false }: { isInteractive?: boolean }) {
+export function ProductStage({ isInteractive = false, isTapToEdit = false }: { isInteractive?: boolean; isTapToEdit?: boolean }) {
   const {
     selection, activeSide, selectedElement, selectElement, startTyping, updateSelectedElement,
     recordCheckpoint, deleteElement, openSheet, isTypingText,
@@ -331,6 +331,8 @@ export function ProductStage({ isInteractive = false }: { isInteractive?: boolea
                 onPointerMove={continueArtworkGesture}
                 onPointerUp={endArtworkGesture(element)}
                 onPointerCancel={endArtworkGesture(element)}
+                onClick={isTapToEdit && !isInteractive ? () => selectElement(element.id) : undefined}
+                data-tappable={isTapToEdit && !isInteractive}
               >
                 <ArtworkContent element={element} />
                 {isSelected && !isTypingText && (

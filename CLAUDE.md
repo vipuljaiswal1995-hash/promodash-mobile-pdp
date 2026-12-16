@@ -40,6 +40,7 @@ Direct manipulation, on the big preview:
 - [ ] Drag the artwork to move it; it snaps to the middle and a guide line shows
 - [ ] Pinch the artwork with two fingers to resize it, and turn to rotate; rotation snaps every 45 degrees
 - [ ] Tap artwork to select it; tap selected text to open the keyboard
+- [ ] Tap artwork on the main photo at the top: it opens the big preview with that piece selected
 - [ ] Pinch anywhere else to zoom the product, drag to pan, double tap to zoom in and out
 - [ ] The +, - and fit buttons zoom the product; fit returns it to the frame
 - [ ] 3D View: drag to turn the tumbler, it keeps turning and eases off; zoom and reset work; View Photos goes back
