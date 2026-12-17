@@ -95,7 +95,7 @@ export function ProductStage({
 }) {
   const {
     selection, activeSide, selectedElement, selectElement, startTyping, updateSelectedElement,
-    recordCheckpoint, deleteElement, openSheet, isTypingText,
+    recordCheckpoint, deleteElement, openSheet, isTypingText, deselectElement,
   } = usePdp();
 
   const printZoneRef = useRef<HTMLDivElement>(null);
@@ -297,7 +297,13 @@ export function ProductStage({
     const gesture = stageGesture.current;
     if (stagePointers.current.size > 0) return;
     stageGesture.current = null;
-    if (!canZoom || gesture?.hasMoved) return;
+    if (gesture?.hasMoved) return;
+
+    // A tap on the frame, away from any artwork, drops the selection so they can see the
+    // whole preview. Artwork stops its own pointerup, so a tap on a piece never lands here.
+    if (isInteractive && selectedElement && !isTypingText) deselectElement();
+
+    if (!canZoom) return;
 
     // Double tap on empty product: zoom in, or back out again.
     const now = Date.now();

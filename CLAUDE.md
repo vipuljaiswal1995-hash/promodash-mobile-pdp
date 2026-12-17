@@ -29,7 +29,7 @@ No environment variables are needed. Without them the app runs on sample data an
 - [ ] Scrolling: the Add to cart bar dissolves the moment you move off the top, and comes back on the way up
 - [ ] Editing artwork or text: the bar stays away whichever way you scroll — this is the only thing that overrides the scroll
 - [ ] Uploading a logo: the big preview opens, the header and the Add to cart bar are both gone
-- [ ] While editing, Color & size steps out of the list and step 2 sits directly under the preview; it comes back on Minimise
+- [ ] Whenever the big preview is open, Color & size steps out of the list and step 2 sits directly under it; it comes back on Minimise
 - [ ] Minimise: the small band comes back, and the Add to cart bar returns to following the scroll
 - [ ] Add text: the field sits above the keyboard and the Add to cart bar stays away
 - [ ] Step 5: the sticky bar hides once the Add to cart button inside the step is on screen
@@ -41,6 +41,7 @@ Direct manipulation, on the big preview:
 - [ ] Drag the artwork to move it; it snaps to the middle and a guide line shows
 - [ ] Pinch the artwork with two fingers to resize it, and turn to rotate; rotation snaps every 45 degrees
 - [ ] Tap artwork to select it; tap selected text to open the keyboard
+- [ ] Tap the frame away from any artwork: the selection and its handles clear so the whole preview shows, and the preview stays big. Tapping a piece picks it up again
 - [ ] Tap artwork on the main photo at the top: it opens the big preview with that piece selected
 - [ ] Pinch anywhere else to zoom the product, drag to pan, double tap to zoom in and out
 - [ ] The photo at the top carries no zoom buttons until it is zoomed; fit returns it and they go away again. The big preview keeps them throughout

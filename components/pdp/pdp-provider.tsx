@@ -55,6 +55,7 @@ interface PdpContextValue {
   undo: () => void;
   redo: () => void;
   togglePreviewSize: () => void;
+  deselectElement: () => void;
   endEditing: () => void;
   setIsFieldFocused: (isFocused: boolean) => void;
   submitAddToCart: () => void;
@@ -184,6 +185,17 @@ export function PdpProvider({ children, startsOnListingPage = false }: { childre
     setActiveStep(step);
     scrollToMarker(`step-${step}`, COMPACT_BAND_HEIGHT + 7, "steps");
   }, [clearEditingState, scrollToMarker]);
+
+  /**
+   * Clear the selection but keep the product big: they tapped the frame to see the whole
+   * preview, not to leave it. clearEditingState would collapse the band back down.
+   */
+  const deselectElement = useCallback(() => {
+    setSelectedElementId(null);
+    setActiveTray(null);
+    setIsTypingText(false);
+    setIsPreviewEnlarged(true);
+  }, []);
 
   const endEditing = useCallback(() => {
     clearEditingState();
@@ -324,7 +336,7 @@ export function PdpProvider({ children, startsOnListingPage = false }: { childre
     openStep, setActiveSide, openSheet: setActiveSheet, closeSheet: () => setActiveSheet(null), openTray: setActiveTray,
     startUpload, cancelUpload, startTyping, finishTyping, selectElement: startEditing, updateSelectedElement, duplicateSelectedElement,
     moveSelectedElement, deleteElement, recordCheckpoint: history.recordCheckpoint, undo: history.undo, redo: history.redo, togglePreviewSize,
-    endEditing, setIsFieldFocused, submitAddToCart, leaveToListing, enterFromListing, scrollToMarker, scrollToPosition, showToast, resetPrototype,
+    deselectElement, endEditing, setIsFieldFocused, submitAddToCart, leaveToListing, enterFromListing, scrollToMarker, scrollToPosition, showToast, resetPrototype,
   };
 
   return <PdpContext.Provider value={contextValue}>{children}</PdpContext.Provider>;

@@ -198,16 +198,18 @@ function QuantityAndOrderStep() {
 }
 
 export function ConfiguratorSteps() {
-  const { selection, price, openSheet, isEditing } = usePdp();
+  const { selection, price, openSheet, chrome } = usePdp();
+  // The big preview fills the screen whether or not a piece is selected right now.
+  const isPreviewBig = chrome.previewBand.mode === "enlarged";
   const method = printMethods[selection.printMethodId];
   const shipping = shippingSpeeds[selection.shippingSpeed];
   const firstElement = selection.artworkElements[0];
   const colorName = productColors.find((color) => color.id === selection.colorId)?.name;
   return (
     <div className="pd-pdp-steps" data-pdp-marker="steps">
-      {/* Editing fills the screen with the product, so the settled colour row stands aside
-          and the artwork step leads: see scrollToEditingPosition, which scrolls to step 2. */}
-      {!isEditing && <StepCard step={1} summary={`${colorName} · ${selection.size}`}><ColorAndSizeStep /></StepCard>}
+      {/* The big preview fills the screen with the product, so the settled colour row stands
+          aside and the artwork step leads: see scrollToEditingPosition, which scrolls to step 2. */}
+      {!isPreviewBig && <StepCard step={1} summary={`${colorName} · ${selection.size}`}><ColorAndSizeStep /></StepCard>}
       <StepCard step={2} summary={firstElement ? `${firstElement.label} · ${capitalise(firstElement.side)}` : "No artwork yet"}><ArtworkStep /></StepCard>
       <StepCard step={3} summary={firstElement ? `${method.name} · ${formatPrice(method.price)} /ea` : "After artwork"} aside={<button type="button" className="pd-link" onClick={() => openSheet("print-help")}>Need help?</button>}><PrintMethodStep /></StepCard>
       <StepCard step={4} summary={`${shipping.name} · ${shipping.shortDate}`} aside={<span className="pd-badge pd-badge-success">ARRIVES {shipping.arrivalDate.toUpperCase()}</span>}><ShippingStep /></StepCard>
