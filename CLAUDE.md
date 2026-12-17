@@ -42,6 +42,8 @@ Direct manipulation, on the big preview:
 - [ ] Pinch the artwork with two fingers to resize it, and turn to rotate; rotation snaps every 45 degrees
 - [ ] Tap artwork to select it; tap selected text to open the keyboard
 - [ ] Tap the frame away from any artwork: the selection and its handles clear so the whole preview shows, and the preview stays big. Tapping a piece picks it up again
+- [ ] The same holds for a design and for text, and mid-typing: tapping the frame commits the text and puts the keyboard down. A text box they never filled in is dropped rather than left blank on the product
+- [ ] The selection's own buttons still answer taps, so the area right around a piece belongs to them, not to the frame
 - [ ] Tap artwork on the main photo at the top: it opens the big preview with that piece selected
 - [ ] Pinch anywhere else to zoom the product, drag to pan, double tap to zoom in and out
 - [ ] The photo at the top carries no zoom buttons until it is zoomed; fit returns it and they go away again. The big preview keeps them throughout

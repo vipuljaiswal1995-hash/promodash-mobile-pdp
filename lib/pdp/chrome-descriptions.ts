@@ -53,7 +53,7 @@ export const scrollNumbers = [
 export const gestureReference = [
   { gesture: "Tap artwork", where: "Big preview, main photo, 3D view", does: "Selects it, and opens the big preview when the tap came from elsewhere", number: "Under 4px of movement counts as a tap" },
   { gesture: "Tap selected text", where: "Big preview", does: "Opens the keyboard on that text", number: "Second tap within 320ms also counts" },
-  { gesture: "Tap the empty frame", where: "Big preview", does: "Drops the selection so the whole preview shows; the preview stays big", number: "Under 4px of movement, and not on the toolbar" },
+  { gesture: "Tap the empty frame", where: "Big preview", does: "Drops the selection so the whole preview shows; the preview stays big. Mid-typing it commits the text and puts the keyboard down", number: "Under 4px of movement, and clear of the selection's own buttons" },
   { gesture: "Drag artwork", where: "Big preview", does: "Moves it inside the print area", number: "Stops at 0.4 of the print area from the middle" },
   { gesture: "Pinch artwork", where: "Big preview", does: "Resizes it from the size it was when the fingers landed", number: "Between 0.35x and 1.25x" },
   { gesture: "Turn two fingers", where: "Big preview", does: "Rotates it", number: "Snaps within 6 degrees of every 45" },

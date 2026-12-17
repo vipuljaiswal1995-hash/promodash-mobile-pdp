@@ -186,17 +186,6 @@ export function PdpProvider({ children, startsOnListingPage = false }: { childre
     scrollToMarker(`step-${step}`, COMPACT_BAND_HEIGHT + 7, "steps");
   }, [clearEditingState, scrollToMarker]);
 
-  /**
-   * Clear the selection but keep the product big: they tapped the frame to see the whole
-   * preview, not to leave it. clearEditingState would collapse the band back down.
-   */
-  const deselectElement = useCallback(() => {
-    setSelectedElementId(null);
-    setActiveTray(null);
-    setIsTypingText(false);
-    setIsPreviewEnlarged(true);
-  }, []);
-
   const endEditing = useCallback(() => {
     clearEditingState();
     scrollToMarker(`step-${activeStep}`, COMPACT_BAND_HEIGHT + 7, "steps");
@@ -242,6 +231,23 @@ export function PdpProvider({ children, startsOnListingPage = false }: { childre
     setActiveSheet(null);
     if (elementId === selectedElementId) endEditing();
   }, [endEditing, history, selectedElementId]);
+
+  /**
+   * Clear the selection but keep the product big: they tapped the frame to see the whole
+   * preview, not to leave it. clearEditingState would collapse the band back down.
+   */
+  const deselectElement = useCallback(() => {
+    // Tapping away from a text box they never filled in abandons it, the same as finishing
+    // typing does. deleteElement tidies up the rest, so there is nothing left to clear here.
+    if (selectedElement?.kind === "text" && !selectedElement.label.trim()) {
+      deleteElement(selectedElement.id);
+      return;
+    }
+    setSelectedElementId(null);
+    setActiveTray(null);
+    setIsTypingText(false);
+    setIsPreviewEnlarged(true);
+  }, [deleteElement, selectedElement]);
 
   const finishTyping = useCallback(() => {
     setIsTypingText(false);

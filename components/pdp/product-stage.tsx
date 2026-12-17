@@ -301,7 +301,8 @@ export function ProductStage({
 
     // A tap on the frame, away from any artwork, drops the selection so they can see the
     // whole preview. Artwork stops its own pointerup, so a tap on a piece never lands here.
-    if (isInteractive && selectedElement && !isTypingText) deselectElement();
+    // This holds mid-typing too: tapping away commits the text and puts the keyboard down.
+    if (isInteractive && selectedElement) deselectElement();
 
     if (!canZoom) return;
 
